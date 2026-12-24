@@ -60,7 +60,17 @@ def start(table=None):
 adb("install", "-r", DEBUG)
 sh("settings put global hide_error_dialogs 1")  # dialogs about other apps of the emulator would cover the game
 sh("cmd overlay enable com.android.internal.systemui.navbar.gestural || true"); time.sleep(3)
-start()
+def settle(limit=90):
+    """For a minute or so after the emulator says it is up it is still busy starting its own apps, and a touch or a save can then come seconds late.
+    The game is started once the processors are mostly idle; after `limit` seconds it is started anyway. How idle they were is said either way."""
+    def idle():
+        try: a = [int(v) for v in sh("head -1 /proc/stat").split()[1:9]]; time.sleep(2); b = [int(v) for v in sh("head -1 /proc/stat").split()[1:9]]
+        except (ValueError, subprocess.CalledProcessError): return None
+        d = [y - x for x, y in zip(a, b)]; return d[3] / max(1, sum(d))
+    began = time.time(); share = idle()
+    while share is not None and share < .6 and time.time() - began < limit: time.sleep(3); share = idle()
+    print("how busy the emulator is could not be read" if share is None else f"the emulator was {share:.0%} idle after {time.time() - began:.0f} s", flush=True)
+settle(); start()
 
 def bare(xml):
     """The sweets that can be taken, as the screen names them for a screen reader: name, middle, left top corner."""
