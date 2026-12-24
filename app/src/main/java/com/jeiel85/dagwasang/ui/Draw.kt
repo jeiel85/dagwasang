@@ -47,6 +47,7 @@ class Board(val table: Table, area: Rect, low: Rect, most: Float) {
 
 /** One sweet as it came out of its mould. The dough tells the kind and so does the pattern, for eyes that do not tell colours apart. */
 fun DrawScope.sweet(kind: Int, at: Offset, r: Float, alpha: Float = 1f) {
+    if (r <= 0f) return   // a window with no room at all: a shading of no size cannot be made
     val c = DOUGH[kind]
     val ink = (if (c.luminance() < .2f) lerp(c, Color.White, .4f) else lerp(c, Color.Black, .3f)).copy(alpha = alpha)
     val w = r * .09f; val line = Stroke(w)

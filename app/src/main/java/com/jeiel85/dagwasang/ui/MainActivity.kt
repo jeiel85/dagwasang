@@ -138,6 +138,8 @@ private fun Play(serving: Serving, sound: Sound, soundOn: Boolean, setSound: () 
             val i = serving.last
             if (from != null && i != null) {
                 val kind = table.sweets[i].kind
+                // With a third on its way the two before it wait in their places, also one that was itself still on its way.
+                if (serving.three) hops.removeAll { it.kind == kind }
                 hops += Hop(i, kind, from, serving.slot.toFloat())
                 if (serving.three) {
                     // The two that waited stay where they are until the third lands beside them; then all three go.
