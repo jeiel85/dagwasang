@@ -217,7 +217,7 @@ private fun Play(serving: Serving, sound: Sound, soundOn: Boolean, setSound: () 
         }
         Row(Modifier.fillMaxWidth().height(60.dp).padding(start = 20.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("${table.number}번째 다과상", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = mat.ink)
-            Text(if (version >= 0) "${mat.name} · ${serving.left}개 남음" else "", Modifier.weight(1f).padding(start = 10.dp), color = mat.ink, maxLines = 1)
+            Text(if (version >= 0) "${serving.left}개 남음 · ${mat.name}" else "", Modifier.weight(1f).padding(start = 10.dp), color = mat.ink, fontSize = 14.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             Tool(if (soundOn) Icons.AutoMirrored.Outlined.VolumeUp else Icons.AutoMirrored.Outlined.VolumeOff, if (soundOn) "소리 끄기" else "소리 켜기", mat.ink, setSound)
             Tool(Icons.Outlined.GridView, "차려 낸 다과상 보기", mat.ink, album)
         }
