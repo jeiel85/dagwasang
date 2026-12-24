@@ -27,7 +27,13 @@ def screen(tries=3):
     return screen(tries - 1)
 def drag(a, b, ms=260): sh(f"input swipe {int(a[0])} {int(a[1])} {int(b[0])} {int(b[1])} {ms}"); time.sleep(.5)
 def tap(p): sh(f"input tap {int(p[0])} {int(p[1])}"); time.sleep(.7)
-def check(ok, what):
+def check(ok, what, seconds=6):
+    """ok may be a function: it is then asked again for a few seconds. The game writes its save a moment after the screen shows the change,
+    and on a slow emulator that moment can outlast the pause after a tap."""
+    if callable(ok):
+        end = time.time() + seconds; good = ok()
+        while not good and time.time() < end: time.sleep(.5); good = ok()
+        ok = good
     print("ok" if ok else "FAILED", what, flush=True)
     if not ok: shot("failed"); raise SystemExit(what)
 BULB = "하나 올려 주기"; W = 1080; bar, gap = 60 * D, 20 * D; top, low = 128, 63
@@ -71,8 +77,7 @@ def best(xml, limit=3):
 shot("1-start")
 xml = screen(); first = bare(xml)
 check(len(first) >= 3 and not tray(xml), f"{len(first)} sweets that can be taken have their names, and the tray is empty")
-tap(first[0][1]); one = picks(); xml = screen()
-check(len(one) == 1 and tray(xml) == [first[0][0]], f"a tap took a {first[0][0]} sweet to the tray")
+tap(first[0][1]); check(lambda: len(picks()) == 1 and tray(screen()) == [first[0][0]], f"a tap took a {first[0][0]} sweet to the tray"); one = picks()
 # The first table: three sweets across and four down, and a second layer half a sweet in. Under a sweet of the second layer lies one of the first,
 # and its corner shows: the same arithmetic as the screen's.
 side = min((W - 2 * gap) / 3, (H - bar - 104 * D - bar - gap / 2) / (4 + 3 * .07), 88 * D); left = W / 2 - 6 * side / 4; up = top + (bar + gap / 2 + H - bar - 104 * D) / 2 - 8 * side / 4 + 1.5 * .07 * side
@@ -81,8 +86,8 @@ cells = {cell(b[2]) for b in bare(xml)}
 under = next(((x - 1, y - 1) for x, y, layer in sorted(cells) if layer == 1 and (x - 2, y - 2, 1) not in cells), None)
 check(under is not None, "a sweet of the second layer was found by its place")
 tap((left + (under[0] + .5) * side / 2, up + (under[1] + .5) * side / 2)); check(picks() == one, "a sweet that lies under another stays where it is")
-tap(again); check(picks() == [] and not tray(screen()), "the sweet was put back")
-tap(bulb); tap(bulb); two = picks(); check(len(two) == 2, "help took two sweets")
+tap(again); check(lambda: picks() == [] and not tray(screen()), "the sweet was put back")
+tap(bulb); tap(bulb); check(lambda: len(picks()) == 2, "help took two sweets"); two = picks()
 start(); check(picks() == two and len(tray(screen())) == 2, "the tray is as it was after a restart")
 touched = 0
 for k in range(40):
@@ -92,10 +97,10 @@ for k in range(40):
     if pick: tap(pick[1]); touched += 1
     else: tap(bulb)   # nothing safe to take: help knows a way
     if k == 3: shot("2-serving")
-check("다음 다과상으로" in screen() and len(picks()) == 12, f"the first table was served, {touched} of its sweets by touch")
+check(lambda: "다음 다과상으로" in screen() and len(picks()) == 12, f"the first table was served, {touched} of its sweets by touch")
 check(touched >= 3, "some of them by touch")
 time.sleep(3); shot("3-done")
-tap((540, 2400 - low - 24 * D - 28 * D)); time.sleep(1.5); check(number() == 2, "the next table came")
+tap((540, 2400 - low - 24 * D - 28 * D)); time.sleep(1.5); check(lambda: number() == 2, "the next table came")
 
 # A tray filled with sweets that make no three.
 start(7)
@@ -105,12 +110,12 @@ for _ in range(12):
     waiting = tray(xml); pick = next((b for b in bare(xml) if waiting.count(b[0]) < 2), None)
     if not pick: break
     tap(pick[1])
-xml = screen(); full = picks()
+xml = screen(); check(lambda: len(picks()) >= 7, "the save has caught up with the tray"); full = picks()
 check(len(tray(xml)) == 7 and "소반이 가득 찼어요" in xml, "seven sweets that make no three fill the tray, and the screen says so")
 shot("full-tray")
 tap(bare(xml)[0][1]); check(picks() == full, "a full tray takes no more")
-tap(bulb); check(picks() == full[:-1], "help put the last sweet back")
-tap(again); check(picks() == full[:-2], "and so did the button for it")
+tap(bulb); check(lambda: picks() == full[:-1], "help put the last sweet back")
+tap(again); check(lambda: picks() == full[:-2], "and so did the button for it")
 
 for k in (2, 7, 12, 16, 22, 34):
     start(k)

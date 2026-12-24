@@ -178,7 +178,8 @@ private fun Play(serving: Serving, sound: Sound, soundOn: Boolean, setSound: () 
                 down.consume(); var far = false
                 while (true) {
                     val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
-                    if ((change.position - down.position).getDistance() > viewConfiguration.touchSlop) far = true
+                    // A touch that the system takes away comes as a lift already used up: that is no tap.
+                    if ((change.position - down.position).getDistance() > viewConfiguration.touchSlop || !change.pressed && change.isConsumed) far = true
                     change.consume()
                     if (!change.pressed) break
                 }
@@ -210,7 +211,7 @@ private fun Play(serving: Serving, sound: Sound, soundOn: Boolean, setSound: () 
         // For a screen reader every sweet that can be taken is a thing of its own, with its name.
         if (version >= 0 && !finished) for (i in table.sweets.indices) if (serving.bare(i)) {
             val at = board.at(i)
-            Box(Modifier.offset { IntOffset(at.x.roundToInt(), at.y.roundToInt()) }.size((board.side / px).dp).semantics {
+            Box(Modifier.align(androidx.compose.ui.AbsoluteAlignment.TopLeft).absoluteOffset { IntOffset(at.x.roundToInt(), at.y.roundToInt()) }.size((board.side / px).dp).semantics {
                 contentDescription = "${NAMES[table.sweets[i].kind]} 다식"
                 onClick("소반에 올리기") { if (serving.take(i)) changed(board.at(i)); true }
             })
