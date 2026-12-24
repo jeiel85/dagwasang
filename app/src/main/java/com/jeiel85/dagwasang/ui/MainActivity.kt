@@ -95,7 +95,6 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() { sound.release(); super.onDestroy() }
 }
 
-private val WORDS = listOf("셋이 모이면 한 접시가 돼요.", "덮인 것은 기다리면 드러나요.", "천천히 골라도 차는 식지 않아요.", "하나씩 덜어 내니 상이 환해졌어요.", "오늘도 한 상, 곱게 차렸어요.")
 /** How long a sweet takes from the table to the tray, in seconds. */
 private const val FLY = .22f
 
@@ -233,7 +232,7 @@ private fun Play(serving: Serving, sound: Sound, soundOn: Boolean, setSound: () 
         AnimatedVisibility(finished, Modifier.align(if (wide) Alignment.CenterEnd else Alignment.BottomCenter).fillMaxWidth(if (wide) .42f else 1f), enter = slideInVertically { it / 2 } + fadeIn()) {
             Column(Modifier.verticalScroll(rememberScrollState()).padding(24.dp)) {
                 Text("다식 ${table.sweets.size}개를\n모두 대접했어요", color = mat.ink, fontSize = 30.sp, lineHeight = 40.sp, fontWeight = FontWeight.Bold)
-                Text(WORDS[table.number % WORDS.size], Modifier.padding(top = 8.dp, bottom = 20.dp), color = mat.ink, fontSize = 16.sp)
+                Spacer(Modifier.height(20.dp))
                 Button(next, Modifier.widthIn(max = 360.dp).fillMaxWidth().height(56.dp), shape = RoundedCornerShape(28.dp), colors = ButtonDefaults.buttonColors(mat.ink, mat.ground)) { Text("다음 다과상으로", fontSize = 17.sp, fontWeight = FontWeight.Bold) }
             }
         }
