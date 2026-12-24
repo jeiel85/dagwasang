@@ -10,8 +10,10 @@ DEBUG, RELEASE, OUT = sys.argv[1], sys.argv[2], Path(sys.argv[3])
 PKG = "com.jeiel85.dagwasang.debug"; D = 2.625
 OUT.mkdir(parents=True, exist_ok=True)
 
-def adb(*a, raw=False):
-    r = subprocess.run(["adb", *a], capture_output=True, check=True).stdout
+def adb(*a, raw=False, wait=240):
+    # A command the emulator never answers is named at once, instead of holding the whole run until its time is up.
+    try: r = subprocess.run(["adb", *a], capture_output=True, check=True, timeout=wait).stdout
+    except subprocess.TimeoutExpired: print(f"FAILED adb {' '.join(a)[:90]} gave no answer in {wait} s", flush=True); raise
     return r if raw else r.decode("utf-8", "replace")
 def sh(c): return adb("shell", c)
 def shot(name): (OUT / f"{name}.png").write_bytes(adb("exec-out", "screencap", "-p", raw=True)); print("shot", name, flush=True)
@@ -132,5 +134,6 @@ sh("cmd statusbar collapse")  # the monkey sometimes leaves the shade of the sys
 # Other apps on the emulator crash too, so keep every trace but judge only by this game's.
 crashes = adb("logcat", "-b", "crash", "-d"); (OUT / "crashes.txt").write_text(crashes, "utf-8")
 check(f"Process: {PKG}" not in crashes and f">>> {PKG} <<<" not in crashes, "the game never crashed"); print(adb("logcat", "-d", "-s", "Dagwasang:W")[-300:])
-adb("install", "-r", RELEASE); sh("am start -W -n com.jeiel85.dagwasang/.ui.MainActivity"); time.sleep(4)
-check("com.jeiel85.dagwasang/" in sh("dumpsys activity activities | grep topResumed"), "the shrunk release build runs"); shot("5-release")
+sh("input keyevent 3"); time.sleep(1)  # home first: what the monkey left open is not in the way of the next start
+adb("install", "-r", RELEASE); sh("am start -n com.jeiel85.dagwasang/.ui.MainActivity")
+check(lambda: "com.jeiel85.dagwasang/" in sh("dumpsys activity activities | grep topResumed"), "the shrunk release build runs", 30); time.sleep(3); shot("5-release")
