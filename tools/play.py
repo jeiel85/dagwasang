@@ -87,7 +87,9 @@ def best(xml, limit=3):
     return pick if pick and worth(pick) >= 0 else None
 
 shot("1-start")
-xml = screen(); first = bare(xml)
+xml = screen(); end = time.time() + 10
+while len(bare(xml)) < 3 and time.time() < end: time.sleep(.5); xml = screen()  # the names can come a moment after the picture
+first = bare(xml)
 check(len(first) >= 3 and not tray(xml), f"{len(first)} sweets that can be taken have their names, and the tray is empty")
 tap(first[0][1]); check(lambda: len(picks()) == 1 and tray(screen()) == [first[0][0]], f"a tap took a {first[0][0]} sweet to the tray"); one = picks()
 # The first table: three sweets across and four down, and a second layer half a sweet in. Under a sweet of the second layer lies one of the first,
