@@ -1,6 +1,14 @@
-# 다과상 (가칭)
+<img src="docs/icon.webp" width="112" align="right" alt="다과상 아이콘">
+
+# 다과상 — 다식 세 개 맞추기 퍼즐
 
 겹겹이 쌓인 다식을 하나씩 소반에 올려, 같은 것 셋을 모아 손님상에 내는 퍼즐입니다(세 개 맞추기). 다 대접한 상은 접시에 담긴 모습으로 모음에 남습니다.
+
+**[소개 페이지](https://jeiel85.github.io/dagwasang/)**
+
+| 영어 이름 | 장르 | 기기 | 기술 | 상태 |
+|---|---|---|---|---|
+| Dagwasang | 다식 세 개 맞추기 퍼즐 | Android 8.0 이상 | Kotlin · Jetpack Compose | 소스 공개, Play 배포 미정 |
 
 ![소반에 올리는 중, 모두 대접한 상, 열여섯 번째 상, 모음](docs/screens.jpg)
 
